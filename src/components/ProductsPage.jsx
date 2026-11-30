@@ -140,6 +140,18 @@ export default function ProductsPage({
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
+        <select
+          className="filter-select"
+          value={stockFilter}
+          onChange={(e) => setStockFilter(e.target.value)}
+          aria-label="تصفية حسب المخزون"
+        >
+          {STOCK_FILTERS.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label} ({stockCounts[f.id]})
+            </option>
+          ))}
+        </select>
         <div className="toolbar-actions">
           <button type="button" className="btn btn-ghost" onClick={handleExport}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -159,23 +171,6 @@ export default function ProductsPage({
             </svg>
             إضافة منتج
           </button>
-        </div>
-      </div>
-
-      <div className="filter-row">
-        <span className="filter-row-label">المخزون:</span>
-        <div className="filter-chips">
-          {STOCK_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`chip ${stockFilter === f.id ? 'active' : ''}`}
-              onClick={() => setStockFilter(f.id)}
-            >
-              {f.label}
-              <span className="chip-count">{stockCounts[f.id]}</span>
-            </button>
-          ))}
         </div>
       </div>
 

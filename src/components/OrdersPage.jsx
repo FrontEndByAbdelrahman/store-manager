@@ -124,6 +124,18 @@ export default function OrdersPage({ orders, loading, onViewOrder }) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
+        <select
+          className="filter-select"
+          value={dateFilter}
+          onChange={(e) => setDateFilter(e.target.value)}
+          aria-label="تصفية حسب الفترة"
+        >
+          {DATE_FILTERS.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label} ({dateCounts[f.id]})
+            </option>
+          ))}
+        </select>
         <button type="button" className="btn btn-ghost" onClick={handleExport}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -146,23 +158,6 @@ export default function OrdersPage({ orders, loading, onViewOrder }) {
             >
               {f.label}
               <span className="chip-count">{counts[f.id]}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="filter-row">
-        <span className="filter-row-label">الفترة:</span>
-        <div className="filter-chips">
-          {DATE_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`chip ${dateFilter === f.id ? 'active' : ''}`}
-              onClick={() => setDateFilter(f.id)}
-            >
-              {f.label}
-              <span className="chip-count">{dateCounts[f.id]}</span>
             </button>
           ))}
         </div>

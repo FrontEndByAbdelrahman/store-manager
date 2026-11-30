@@ -761,6 +761,24 @@
   flex-wrap: wrap;
 }
 
+.filter-select {
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter-select:focus {
+  outline: 2px solid var(--primary-soft);
+  border-color: var(--primary);
+}
+
 /* ===== Dashboard extras ===== */
 .dash-grid {
   display: grid;
@@ -1597,6 +1615,10 @@
 
   .dash-grid {
     grid-template-columns: 1fr;
+  }
+
+  .filter-select {
+    width: 100%;
   }
 
   .chart {
