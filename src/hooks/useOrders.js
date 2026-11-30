@@ -69,7 +69,7 @@ function playBeep() {
   }
 }
 
-function playNewOrderSound() {
+export function playNewOrderSound() {
   try {
     navigator.vibrate?.([120, 60, 120])
   } catch {
