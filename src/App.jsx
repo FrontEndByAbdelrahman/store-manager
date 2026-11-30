@@ -11,6 +11,7 @@ import OrderDetailsModal from './components/OrderDetailsModal'
 import LoginPage from './components/LoginPage'
 import NotificationBell from './components/NotificationBell'
 import Toast from './components/Toast'
+import { subscribeToPush } from './lib/push'
 import './App.css'
 
 const pageTitles = {
@@ -80,12 +81,8 @@ export default function App() {
   } = useProducts(isAuthed)
 
   useEffect(() => {
-    if (
-      isAuthed &&
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'default'
-    ) {
-      Promise.resolve(Notification.requestPermission()).catch(() => {})
+    if (isAuthed) {
+      subscribeToPush().catch(() => {})
     }
   }, [isAuthed])
 
