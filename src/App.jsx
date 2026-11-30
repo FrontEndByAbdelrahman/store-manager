@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from './lib/supabase'
 import { useAuth } from './hooks/useAuth'
 import { useOrders } from './hooks/useOrders'
@@ -9,6 +9,7 @@ import OrdersPage from './components/OrdersPage'
 import ProductsPage from './components/ProductsPage'
 import OrderDetailsModal from './components/OrderDetailsModal'
 import LoginPage from './components/LoginPage'
+import NotificationBell from './components/NotificationBell'
 import Toast from './components/Toast'
 import './App.css'
 
@@ -61,6 +62,10 @@ export default function App() {
     error,
     toast,
     dismissToast,
+    notifications,
+    unreadCount,
+    markNotificationRead,
+    markAllNotificationsRead,
     toggleStatus,
     reload,
   } = useOrders(isAuthed)
@@ -73,6 +78,16 @@ export default function App() {
     deleteProduct,
     reload: reloadProducts,
   } = useProducts(isAuthed)
+
+  useEffect(() => {
+    if (
+      isAuthed &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'default'
+    ) {
+      Promise.resolve(Notification.requestPermission()).catch(() => {})
+    }
+  }, [isAuthed])
 
   if (!isSupabaseConfigured) {
     return <ConfigNotice />
@@ -121,7 +136,7 @@ export default function App() {
         <header className="topbar">
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn topbar-menu"
             onClick={() => setSidebarOpen(true)}
             aria-label="فتح القائمة"
           >
@@ -130,6 +145,15 @@ export default function App() {
             </svg>
           </button>
           <h1 className="topbar-title">{pageTitles[page]}</h1>
+          <div className="topbar-actions">
+            <NotificationBell
+              notifications={notifications}
+              unreadCount={unreadCount}
+              onOpenOrder={handleViewOrder}
+              onMarkRead={markNotificationRead}
+              onMarkAllRead={markAllNotificationsRead}
+            />
+          </div>
         </header>
 
         <main className="content">

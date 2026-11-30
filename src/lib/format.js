@@ -44,3 +44,17 @@ export function normalizeSearch(value) {
 export function displayValue(value) {
   return value === null || value === undefined || value === '' ? '—' : String(value)
 }
+
+export function timeAgo(date) {
+  const d = date instanceof Date ? date : new Date(date)
+  if (Number.isNaN(d.getTime())) return ''
+  const seconds = Math.floor((Date.now() - d.getTime()) / 1000)
+  if (seconds < 60) return 'الآن'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `منذ ${minutes} دقيقة`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `منذ ${hours} ساعة`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `منذ ${days} يوم`
+  return formatDate(d)
+}
