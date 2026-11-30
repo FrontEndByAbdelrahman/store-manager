@@ -845,6 +845,16 @@
   white-space: nowrap;
 }
 
+.chart-label-day {
+  display: none;
+}
+
+.chart-total {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
 .top-list {
   list-style: none;
   margin: 0;
@@ -1622,8 +1632,39 @@
   }
 
   .chart {
-    height: 180px;
-    gap: 3px;
+    height: 160px;
+    gap: 2px;
+    padding-inline: 8px;
+  }
+
+  .chart-value {
+    display: none;
+  }
+
+  .chart-label {
+    font-size: 9px;
+  }
+
+  .chart-label-full {
+    display: none;
+  }
+
+  .chart-label-day {
+    display: inline;
+  }
+
+  .chart-bar {
+    max-width: 22px;
+  }
+
+  .stock-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .btn-sm {
+    padding: 9px 14px;
   }
 
   .modal {
@@ -1723,6 +1764,7 @@
 
   /* خط 16px يمنع iOS من عمل zoom تلقائي عند التركيز على الحقول */
   .search-box input,
+  .filter-select,
   .login-field input,
   .form-field input,
   .form-field textarea,
@@ -1742,6 +1784,10 @@
 
   .stat-value {
     font-size: 20px;
+  }
+
+  .chart {
+    height: 130px;
   }
 
   .data-table {

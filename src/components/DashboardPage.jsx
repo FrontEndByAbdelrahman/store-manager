@@ -71,12 +71,16 @@ function LoadingState() {
 
 function SalesChart({ days }) {
   const max = Math.max(...days.map((d) => d.total), 1)
+  const total = days.reduce((sum, d) => sum + d.total, 0)
   const hasData = days.some((d) => d.total > 0)
 
   return (
     <div className="card chart-card">
       <div className="card-header">
         <h2 className="card-title">قيمة الطلبات — آخر {CHART_DAYS} يوم</h2>
+        {hasData && (
+          <span className="chart-total ltr">{formatNumber(total)}</span>
+        )}
       </div>
       {!hasData ? (
         <div className="state">
@@ -93,7 +97,8 @@ function SalesChart({ days }) {
                 className={`chart-bar ${day.isToday ? 'today' : ''}`}
                 style={{ height: `${Math.max((day.total / max) * 100, day.total > 0 ? 6 : 2)}%` }}
               />
-              <span className="chart-label">{day.label}</span>
+              <span className="chart-label chart-label-full">{day.label}</span>
+              <span className="chart-label chart-label-day">{day.date.getDate()}</span>
             </div>
           ))}
         </div>
