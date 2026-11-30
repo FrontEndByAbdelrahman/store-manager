@@ -4,6 +4,12 @@ import { formatMoney, itemTotal, parseOrderInfo } from '../lib/orderInfo'
 
 const CHART_DAYS = 14
 
+function localDateKey(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
 const statCards = [
   {
     key: 'total',
@@ -70,11 +76,11 @@ function SalesChart({ days }) {
   return (
     <div className="card chart-card">
       <div className="card-header">
-        <h2 className="card-title">المبيعات — آخر {CHART_DAYS} يوم</h2>
+        <h2 className="card-title">قيمة الطلبات — آخر {CHART_DAYS} يوم</h2>
       </div>
       {!hasData ? (
         <div className="state">
-          <p>لا توجد مبيعات مكتملة في هذه الفترة</p>
+          <p>لا توجد طلبات في هذه الفترة</p>
         </div>
       ) : (
         <div className="chart">
@@ -102,23 +108,21 @@ export default function DashboardPage({ orders, stats, products = [], loading, o
   const { days, topProducts, lowStockCount } = useMemo(() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
+    const todayKey = localDateKey(today)
 
     const dayBuckets = Array.from({ length: CHART_DAYS }, (_, i) => {
       const d = new Date(today)
       d.setDate(d.getDate() - (CHART_DAYS - 1 - i))
-      return { key: d.toISOString().slice(0, 10), date: d, total: 0 }
+      return { key: localDateKey(d), date: d, total: 0 }
     })
     const bucketMap = new Map(dayBuckets.map((b) => [b.key, b]))
 
     const productMap = new Map()
 
     orders.forEach((order) => {
-      if (order.status !== 'completed') return
-
       const d = new Date(order.created_at)
       if (!Number.isNaN(d.getTime())) {
-        const key = d.toISOString().slice(0, 10)
-        const bucket = bucketMap.get(key)
+        const bucket = bucketMap.get(localDateKey(d))
         if (bucket) bucket.total += parsePrice(order['total-price'])
       }
 
@@ -149,7 +153,7 @@ export default function DashboardPage({ orders, stats, products = [], loading, o
       days: dayBuckets.map((b) => ({
         ...b,
         label: `${b.date.getDate()}/${b.date.getMonth() + 1}`,
-        isToday: b.key === today.toISOString().slice(0, 10),
+        isToday: b.key === todayKey,
       })),
       topProducts: top,
       lowStockCount: low.length,
@@ -206,11 +210,11 @@ export default function DashboardPage({ orders, stats, products = [], loading, o
 
             <div className="card">
               <div className="card-header">
-                <h2 className="card-title">الأكثر مبيعًا</h2>
+                <h2 className="card-title">الأكثر طلبًا</h2>
               </div>
               {topProducts.length === 0 ? (
                 <div className="state">
-                  <p>لا توجد مبيعات مكتملة بعد</p>
+                  <p>لا توجد طلبات بعد</p>
                 </div>
               ) : (
                 <ul className="top-list">
