@@ -5,8 +5,6 @@ import { parsePrice } from '../lib/format'
 const TABLE = 'users'
 const NOTIFICATIONS_LIMIT = 30
 
-let audioCtx = null
-
 const SOUND_FILES = [
   '/sounds/new-order.mp3',
   '/sounds/new-order.ogg',
@@ -14,11 +12,27 @@ const SOUND_FILES = [
 ]
 const BEEP_MELODY = [660, 880]
 
+let audioCtx = null
+let notificationAudio = null
+let lastSoundSrc = null
+
+function getNotificationAudio() {
+  notificationAudio ??= new Audio()
+  notificationAudio.preload = 'auto'
+  return notificationAudio
+}
+
 async function playCustomSound() {
+  const audio = getNotificationAudio()
   for (const src of SOUND_FILES) {
     try {
-      const audio = new Audio(src)
+      if (lastSoundSrc !== src) {
+        audio.src = src
+        audio.load()
+        lastSoundSrc = src
+      }
       audio.volume = 0.6
+      audio.currentTime = 0
       await audio.play()
       return true
     } catch {
@@ -56,6 +70,11 @@ function playBeep() {
 }
 
 function playNewOrderSound() {
+  try {
+    navigator.vibrate?.([120, 60, 120])
+  } catch {
+    // الاهتزاز غير مدعوم
+  }
   void (async () => {
     if (!(await playCustomSound())) {
       playBeep()
@@ -88,9 +107,29 @@ export function useOrders(enabled = true) {
   const toastTimer = useRef(null)
 
   useEffect(() => {
-    const resumeAudio = () => void audioCtx?.resume()
-    window.addEventListener('pointerdown', resumeAudio)
-    return () => window.removeEventListener('pointerdown', resumeAudio)
+    const unlockMedia = () => {
+      void audioCtx?.resume()
+      try {
+        const audio = getNotificationAudio()
+        audio.volume = 0
+        void audio
+          .play()
+          .then(() => {
+            audio.pause()
+            audio.currentTime = 0
+            audio.volume = 0.6
+          })
+          .catch(() => {})
+      } catch {
+        // تجاهل
+      }
+    }
+    window.addEventListener('pointerdown', unlockMedia)
+    window.addEventListener('keydown', unlockMedia)
+    return () => {
+      window.removeEventListener('pointerdown', unlockMedia)
+      window.removeEventListener('keydown', unlockMedia)
+    }
   }, [])
 
   const showToast = useCallback((order) => {
