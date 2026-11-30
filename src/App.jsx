@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from './lib/supabase'
 import { useAuth } from './hooks/useAuth'
-import { playNewOrderSound, useOrders } from './hooks/useOrders'
+import { useOrders } from './hooks/useOrders'
 import { useProducts } from './hooks/useProducts'
 import Sidebar from './components/Sidebar'
 import DashboardPage from './components/DashboardPage'
@@ -143,19 +143,6 @@ export default function App() {
           </button>
           <h1 className="topbar-title">{pageTitles[page]}</h1>
           <div className="topbar-actions">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={playNewOrderSound}
-              aria-label="تجربة صوت الإشعار"
-              title="تجربة صوت الإشعار"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-            </button>
             <NotificationBell
               notifications={notifications}
               unreadCount={unreadCount}

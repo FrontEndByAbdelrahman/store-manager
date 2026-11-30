@@ -69,7 +69,7 @@ function playBeep() {
   }
 }
 
-export function playNewOrderSound() {
+function playNewOrderSound() {
   try {
     navigator.vibrate?.([120, 60, 120])
   } catch {
@@ -107,6 +107,15 @@ export function useOrders(enabled = true) {
   const toastTimer = useRef(null)
 
   useEffect(() => {
+    try {
+      const audio = getNotificationAudio()
+      audio.src = SOUND_FILES[0]
+      audio.load()
+      lastSoundSrc = SOUND_FILES[0]
+    } catch {
+      // التجهيز المسبق اختياري
+    }
+
     const unlockMedia = () => {
       void audioCtx?.resume()
       try {
@@ -125,9 +134,11 @@ export function useOrders(enabled = true) {
       }
     }
     window.addEventListener('pointerdown', unlockMedia)
+    window.addEventListener('touchstart', unlockMedia)
     window.addEventListener('keydown', unlockMedia)
     return () => {
       window.removeEventListener('pointerdown', unlockMedia)
+      window.removeEventListener('touchstart', unlockMedia)
       window.removeEventListener('keydown', unlockMedia)
     }
   }, [])
