@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { formatDate, normalizeSearch, shortId, statusLabel } from '../lib/format'
+import { orderInfoSummary } from '../lib/orderInfo'
 
 const FILTERS = [
   { id: 'all', label: 'جميع الطلبات' },
@@ -102,8 +103,13 @@ export default function OrdersPage({ orders, loading, onViewOrder }) {
                     <td className="cell-strong">{order['full-name'] || '—'}</td>
                     <td className="ltr">{order.phone || '—'}</td>
                     <td>
-                      <span className="cell-truncate" title={order['order-info']}>
-                        {order['order-info'] || '—'}
+                      <span
+                        className="cell-truncate"
+                        title={orderInfoSummary(order['order-info']) ?? order['order-info']}
+                      >
+                        {orderInfoSummary(order['order-info']) ??
+                          order['order-info'] ??
+                          '—'}
                       </span>
                     </td>
                     <td className="ltr">{order['total-price'] || '—'}</td>

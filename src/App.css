@@ -867,6 +867,82 @@
   padding: 12px 14px;
 }
 
+/* ===== Order info ===== */
+.order-info-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.order-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.order-item-name {
+  font-weight: 700;
+  color: var(--text-strong);
+  font-size: 14px;
+}
+
+.order-item-qty {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.order-item-total {
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.order-totals {
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.order-total-final {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-strong);
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
 .modal-footer {
   display: flex;
   gap: 12px;
