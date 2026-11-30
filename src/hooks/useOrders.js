@@ -7,7 +7,28 @@ const NOTIFICATIONS_LIMIT = 30
 
 let audioCtx = null
 
-function playNewOrderSound() {
+const SOUND_FILES = [
+  '/sounds/new-order.mp3',
+  '/sounds/new-order.ogg',
+  '/sounds/new-order.wav',
+]
+const BEEP_MELODY = [660, 880]
+
+async function playCustomSound() {
+  for (const src of SOUND_FILES) {
+    try {
+      const audio = new Audio(src)
+      audio.volume = 0.6
+      await audio.play()
+      return true
+    } catch {
+      // الملف مش موجود — جرب اللي بعده
+    }
+  }
+  return false
+}
+
+function playBeep() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
     if (!AudioContextClass) return
@@ -15,7 +36,7 @@ function playNewOrderSound() {
     if (audioCtx.state === 'suspended') void audioCtx.resume()
 
     const now = audioCtx.currentTime
-    ;[660, 880].forEach((freq, i) => {
+    BEEP_MELODY.forEach((freq, i) => {
       const osc = audioCtx.createOscillator()
       const gain = audioCtx.createGain()
       osc.connect(gain)
@@ -32,6 +53,14 @@ function playNewOrderSound() {
   } catch {
     // صوت التنبيه غير متاح — نتجاهل بهدوء
   }
+}
+
+function playNewOrderSound() {
+  void (async () => {
+    if (!(await playCustomSound())) {
+      playBeep()
+    }
+  })()
 }
 
 function notifyBrowser(order) {
