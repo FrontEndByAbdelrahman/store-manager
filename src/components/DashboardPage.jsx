@@ -1,4 +1,8 @@
-import { formatDate, formatNumber, shortId, statusLabel } from '../lib/format'
+import { useMemo } from 'react'
+import { formatDate, formatNumber, parsePrice, shortId, statusLabel } from '../lib/format'
+import { formatMoney, itemTotal, parseOrderInfo } from '../lib/orderInfo'
+
+const CHART_DAYS = 14
 
 const statCards = [
   {
@@ -59,8 +63,98 @@ function LoadingState() {
   )
 }
 
-export default function DashboardPage({ orders, stats, loading, onNavigate, onViewOrder }) {
+function SalesChart({ days }) {
+  const max = Math.max(...days.map((d) => d.total), 1)
+  const hasData = days.some((d) => d.total > 0)
+
+  return (
+    <div className="card chart-card">
+      <div className="card-header">
+        <h2 className="card-title">المبيعات — آخر {CHART_DAYS} يوم</h2>
+      </div>
+      {!hasData ? (
+        <div className="state">
+          <p>لا توجد مبيعات مكتملة في هذه الفترة</p>
+        </div>
+      ) : (
+        <div className="chart">
+          {days.map((day) => (
+            <div className="chart-col" key={day.key} title={`${day.label} — ${formatNumber(day.total)}`}>
+              <span className="chart-value">
+                {day.total > 0 ? formatNumber(day.total) : ''}
+              </span>
+              <div
+                className={`chart-bar ${day.isToday ? 'today' : ''}`}
+                style={{ height: `${Math.max((day.total / max) * 100, day.total > 0 ? 6 : 2)}%` }}
+              />
+              <span className="chart-label">{day.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function DashboardPage({ orders, stats, products = [], loading, onNavigate, onViewOrder }) {
   const recentOrders = orders.slice(0, 6)
+
+  const { days, topProducts, lowStockCount } = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const dayBuckets = Array.from({ length: CHART_DAYS }, (_, i) => {
+      const d = new Date(today)
+      d.setDate(d.getDate() - (CHART_DAYS - 1 - i))
+      return { key: d.toISOString().slice(0, 10), date: d, total: 0 }
+    })
+    const bucketMap = new Map(dayBuckets.map((b) => [b.key, b]))
+
+    const productMap = new Map()
+
+    orders.forEach((order) => {
+      if (order.status !== 'completed') return
+
+      const d = new Date(order.created_at)
+      if (!Number.isNaN(d.getTime())) {
+        const key = d.toISOString().slice(0, 10)
+        const bucket = bucketMap.get(key)
+        if (bucket) bucket.total += parsePrice(order['total-price'])
+      }
+
+      const info = parseOrderInfo(order['order-info'])
+      if (!info) return
+      const currency = info.currency
+      info.items.forEach((item) => {
+        const name = item?.name || 'منتج'
+        const qty = Number(item?.quantity) || 1
+        const revenue = Number(item?.line_total) || itemTotal(item)
+        const entry = productMap.get(name) ?? { name, qty: 0, revenue: 0, currency }
+        entry.qty += qty
+        entry.revenue += revenue
+        productMap.set(name, entry)
+      })
+    })
+
+    const top = [...productMap.values()]
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5)
+
+    const low = products.filter((p) => {
+      const n = Number(p.stock)
+      return Number.isFinite(n) && n <= 5
+    })
+
+    return {
+      days: dayBuckets.map((b) => ({
+        ...b,
+        label: `${b.date.getDate()}/${b.date.getMonth() + 1}`,
+        isToday: b.key === today.toISOString().slice(0, 10),
+      })),
+      topProducts: top,
+      lowStockCount: low.length,
+    }
+  }, [orders, products])
 
   return (
     <div className="page">
@@ -73,6 +167,26 @@ export default function DashboardPage({ orders, stats, loading, onNavigate, onVi
         <LoadingState />
       ) : (
         <>
+          {lowStockCount > 0 && (
+            <div className="alert alert-warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>
+                {lowStockCount} {lowStockCount === 1 ? 'منتج' : 'منتجات'} مخزونه منخفض أو نافد
+              </span>
+              <button
+                type="button"
+                className="alert-retry"
+                onClick={() => onNavigate('products')}
+              >
+                عرض المنتجات
+              </button>
+            </div>
+          )}
+
           <div className="stats-grid">
             {statCards.map((card) => (
               <div key={card.key} className="stat-card">
@@ -85,6 +199,34 @@ export default function DashboardPage({ orders, stats, loading, onNavigate, onVi
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="dash-grid">
+            <SalesChart days={days} />
+
+            <div className="card">
+              <div className="card-header">
+                <h2 className="card-title">الأكثر مبيعًا</h2>
+              </div>
+              {topProducts.length === 0 ? (
+                <div className="state">
+                  <p>لا توجد مبيعات مكتملة بعد</p>
+                </div>
+              ) : (
+                <ul className="top-list">
+                  {topProducts.map((product, index) => (
+                    <li key={product.name} className="top-item">
+                      <span className="top-rank">{index + 1}</span>
+                      <span className="top-name">{product.name}</span>
+                      <span className="top-qty">×{product.qty}</span>
+                      <span className="top-revenue ltr">
+                        {formatMoney(product.revenue, product.currency)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
 
           <div className="card">

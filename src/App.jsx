@@ -167,6 +167,7 @@ export default function App() {
             <DashboardPage
               orders={orders}
               stats={stats}
+              products={products}
               loading={loading}
               onNavigate={handleNavigate}
               onViewOrder={handleViewOrder}
